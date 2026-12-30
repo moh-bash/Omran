@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/src/config/site';
 
-export const DEFAULT_OG_IMAGE = '/assets/aistudio/IMG-20261230-WA0024_db34f80d.jpg';
+export const DEFAULT_OG_IMAGE = '/assets/aistudio/1798658935658_559eaef0.jpg';
+export const DEFAULT_OG_WIDTH = 1200;
+export const DEFAULT_OG_HEIGHT = 630;
 
 export function getSiteUrl(): string {
   const candidates = [
@@ -47,6 +49,8 @@ interface BuildMetadataInput {
   path: string;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
@@ -59,6 +63,8 @@ export function buildPageMetadata({
   path,
   image,
   imageAlt,
+  imageWidth,
+  imageHeight,
   type = 'article',
   publishedTime,
   modifiedTime,
@@ -74,9 +80,12 @@ export function buildPageMetadata({
       .replace(/[،,؛;.:\s]+$/, '') + '…';
   }
   const canonicalUrl = toAbsoluteUrl(path);
+  const isDefaultImage = !image || image === DEFAULT_OG_IMAGE;
   const ogImagePath = image || DEFAULT_OG_IMAGE;
   const ogImageUrl = toAbsoluteUrl(ogImagePath);
   const altText = imageAlt || cleanTitle;
+  const width = imageWidth ?? (isDefaultImage ? DEFAULT_OG_WIDTH : undefined);
+  const height = imageHeight ?? (isDefaultImage ? DEFAULT_OG_HEIGHT : undefined);
 
   const isJpeg = /\.jpe?g(\?|$)/i.test(ogImagePath);
   const isPng = /\.png(\?|$)/i.test(ogImagePath);
@@ -104,6 +113,8 @@ export function buildPageMetadata({
           url: ogImageUrl,
           secureUrl: ogImageUrl.startsWith('https://') ? ogImageUrl : undefined,
           alt: altText,
+          ...(width ? { width } : {}),
+          ...(height ? { height } : {}),
           ...(imageType ? { type: imageType } : {}),
         },
       ],

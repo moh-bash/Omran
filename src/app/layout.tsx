@@ -4,7 +4,13 @@ import '@/src/index.css';
 import { QAStoreProvider } from '@/src/context/QAStoreContext';
 import { Layout } from '@/src/components/Layout';
 import { SITE_CONFIG } from '@/src/config/site';
-import { DEFAULT_OG_IMAGE, getSiteUrl, toAbsoluteUrl } from '@/src/lib/seo';
+import {
+  DEFAULT_OG_HEIGHT,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_WIDTH,
+  getSiteUrl,
+  toAbsoluteUrl,
+} from '@/src/lib/seo';
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
@@ -23,7 +29,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 const siteUrl = getSiteUrl();
 const defaultTitle = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.brandSubtitle}`;
 const defaultDescription =
-  'منصة مرنة لمراقب الجودة لتوثيق مشاكل المعمل بالصور والملاحظات، صفحات المواضيع والتقارير القابلة للمشاركة عبر واتساب، وتنزيل الصفحات كملف PDF.';
+  'موقع لمشاركة ملاحظات وتقارير مراقبة الجودة والصور الخاصة بالمعمل.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -46,7 +52,12 @@ export const metadata: Metadata = {
     images: [
       {
         url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+        secureUrl: toAbsoluteUrl(DEFAULT_OG_IMAGE).startsWith('https://')
+          ? toAbsoluteUrl(DEFAULT_OG_IMAGE)
+          : undefined,
         alt: defaultTitle,
+        width: DEFAULT_OG_WIDTH,
+        height: DEFAULT_OG_HEIGHT,
         type: 'image/jpeg',
       },
     ],
