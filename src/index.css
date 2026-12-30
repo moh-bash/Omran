@@ -1,0 +1,274 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-sans-arabic), "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-data), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Primary Accent Color Tokens (light + dark harmonious pairs) */
+:root,
+:root[data-accent="blue"] {
+  --accent-solid: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-soft-border: #bfdbfe;
+  --accent-text: #1d4ed8;
+  --accent-ring: #2563eb;
+  --accent-on-solid: #ffffff;
+}
+.dark,
+.dark[data-accent="blue"] {
+  --accent-solid: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-soft: rgba(37, 99, 235, 0.16);
+  --accent-soft-border: rgba(59, 130, 246, 0.35);
+  --accent-text: #60a5fa;
+  --accent-ring: #3b82f6;
+  --accent-on-solid: #ffffff;
+}
+
+:root[data-accent="teal"] {
+  --accent-solid: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-soft-border: #99f6e4;
+  --accent-text: #0f766e;
+  --accent-ring: #0d9488;
+  --accent-on-solid: #ffffff;
+}
+.dark[data-accent="teal"] {
+  --accent-solid: #0d9488;
+  --accent-hover: #14b8a6;
+  --accent-soft: rgba(20, 184, 166, 0.16);
+  --accent-soft-border: rgba(45, 212, 191, 0.35);
+  --accent-text: #2dd4bf;
+  --accent-ring: #14b8a6;
+  --accent-on-solid: #ffffff;
+}
+
+:root[data-accent="emerald"] {
+  --accent-solid: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: #ecfdf5;
+  --accent-soft-border: #a7f3d0;
+  --accent-text: #047857;
+  --accent-ring: #059669;
+  --accent-on-solid: #ffffff;
+}
+.dark[data-accent="emerald"] {
+  --accent-solid: #059669;
+  --accent-hover: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-soft-border: rgba(52, 211, 153, 0.35);
+  --accent-text: #34d399;
+  --accent-ring: #10b981;
+  --accent-on-solid: #ffffff;
+}
+
+:root[data-accent="indigo"] {
+  --accent-solid: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-soft: #eef2ff;
+  --accent-soft-border: #c7d2fe;
+  --accent-text: #4338ca;
+  --accent-ring: #4f46e5;
+  --accent-on-solid: #ffffff;
+}
+.dark[data-accent="indigo"] {
+  --accent-solid: #4f46e5;
+  --accent-hover: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-soft-border: rgba(129, 140, 248, 0.38);
+  --accent-text: #818cf8;
+  --accent-ring: #6366f1;
+  --accent-on-solid: #ffffff;
+}
+
+:root[data-accent="slate"] {
+  --accent-solid: #334155;
+  --accent-hover: #1e293b;
+  --accent-soft: #f1f5f9;
+  --accent-soft-border: #cbd5e1;
+  --accent-text: #1e293b;
+  --accent-ring: #475569;
+  --accent-on-solid: #ffffff;
+}
+.dark[data-accent="slate"] {
+  --accent-solid: #475569;
+  --accent-hover: #64748b;
+  --accent-soft: rgba(148, 163, 184, 0.16);
+  --accent-soft-border: rgba(148, 163, 184, 0.35);
+  --accent-text: #e2e8f0;
+  --accent-ring: #94a3b8;
+  --accent-on-solid: #ffffff;
+}
+
+:root[data-accent="amber"] {
+  --accent-solid: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: #fffbeb;
+  --accent-soft-border: #fde68a;
+  --accent-text: #b45309;
+  --accent-ring: #d97706;
+  --accent-on-solid: #ffffff;
+}
+.dark[data-accent="amber"] {
+  --accent-solid: #d97706;
+  --accent-hover: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-soft-border: rgba(251, 191, 36, 0.35);
+  --accent-text: #fbbf24;
+  --accent-ring: #f59e0b;
+  --accent-on-solid: #ffffff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.accent-btn {
+  background-color: var(--accent-solid);
+  color: var(--accent-on-solid);
+}
+.accent-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.accent-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-soft-border);
+}
+
+.accent-text {
+  color: var(--accent-text);
+}
+
+.accent-border {
+  border-color: var(--accent-solid);
+}
+
+.accent-ring:focus-visible,
+.accent-ring:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    font-size: 12px !important;
+  }
+
+  /* Force crisp light surfaces in PDF even when Dark Mode is active */
+  .dark body,
+  .dark main,
+  .dark section,
+  .dark article,
+  .dark header,
+  .dark figure,
+  .dark div {
+    border-color: #cbd5e1 !important;
+  }
+
+  .dark .dark\:bg-slate-950,
+  .dark .dark\:bg-slate-900,
+  .dark .dark\:bg-slate-800,
+  .dark .dark\:bg-slate-800\/80,
+  .dark .dark\:bg-slate-800\/60,
+  .dark .dark\:bg-slate-950\/40 {
+    background-color: #ffffff !important;
+  }
+
+  .dark .dark\:text-slate-100,
+  .dark .dark\:text-slate-200,
+  .dark .dark\:text-slate-300 {
+    color: #0f172a !important;
+  }
+
+  .dark .dark\:text-slate-400,
+  .dark .dark\:text-slate-500 {
+    color: #475569 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  figure,
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    break-inside: avoid !important;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+}

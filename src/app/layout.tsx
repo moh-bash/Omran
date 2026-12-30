@@ -1,0 +1,118 @@
+import type { Metadata, Viewport } from 'next';
+import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import '@/src/index.css';
+import { QAStoreProvider } from '@/src/context/QAStoreContext';
+import { Layout } from '@/src/components/Layout';
+import { SITE_CONFIG } from '@/src/config/site';
+import { DEFAULT_OG_IMAGE, getSiteUrl, toAbsoluteUrl } from '@/src/lib/seo';
+
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans-arabic',
+  display: 'swap',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono-data',
+  display: 'swap',
+});
+
+const siteUrl = getSiteUrl();
+const defaultTitle = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.brandSubtitle}`;
+const defaultDescription =
+  'منصة مرنة لمراقب الجودة لتوثيق مشاكل المعمل بالصور والملاحظات، صفحات المواضيع والتقارير القابلة للمشاركة عبر واتساب، وتنزيل الصفحات كملف PDF.';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: defaultTitle,
+    template: `%s | ${SITE_CONFIG.brandName}`,
+  },
+  description: defaultDescription,
+  applicationName: SITE_CONFIG.brandName,
+  alternates: {
+    canonical: siteUrl,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'ar_AR',
+    siteName: defaultTitle,
+    title: defaultTitle,
+    description: defaultDescription,
+    url: siteUrl,
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+        alt: defaultTitle,
+        type: 'image/jpeg',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: defaultTitle,
+    description: defaultDescription,
+    images: [toAbsoluteUrl(DEFAULT_OG_IMAGE)],
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0f766e',
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: defaultTitle,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'All',
+  inLanguage: 'ar',
+  url: siteUrl,
+  description: defaultDescription,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+// Prevent light/dark and accent flash before hydration
+const themeBootstrapScript = `
+(function() {
+  try {
+    var theme = localStorage.getItem('${SITE_CONFIG.themeKey}');
+    if (theme === 'dark') document.documentElement.classList.add('dark');
+    var accent = localStorage.getItem('${SITE_CONFIG.accentKey}');
+    if (accent) document.documentElement.dataset.accent = accent;
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="ar"
+      dir="rtl"
+      suppressHydrationWarning
+      className={`${ibmPlexArabic.variable} ${ibmPlexMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600/15 selection:text-blue-800 dark:selection:bg-blue-400/20 dark:selection:text-blue-200">
+        <QAStoreProvider>
+          <Layout>{children}</Layout>
+        </QAStoreProvider>
+      </body>
+    </html>
+  );
+}

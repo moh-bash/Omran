@@ -1,0 +1,6 @@
+{
+  "name": "تجميع — منصة مراقبة الجودة",
+  "description": "منصة مرنة لمراقب الجودة لتوثيق مشاكل المعمل بالصور والملاحظات، إدارة صفحات المواضيع، عرض الإحصائيات، واستخدام الأدوات والحاسبات المعملية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
