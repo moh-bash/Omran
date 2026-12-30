@@ -35,7 +35,37 @@ export type UpdateCheckResult = 'up_to_date' | 'update_found' | 'offline' | 'err
 
 const DISMISS_STORAGE_KEY = 'tajmee_pwa_dialog_dismissed_v1';
 const SEEN_SNAPSHOT_KEY = 'tajmee_seen_snapshot_v1';
+const DISMISSED_UPDATE_SESSION_KEY = 'tajmee_sw_update_dismissed_v1';
 const AUTO_CHECK_COOLDOWN_MS = 60_000;
+
+function isUpdateDismissedInSession(version?: string): boolean {
+  try {
+    const val = sessionStorage.getItem(DISMISSED_UPDATE_SESSION_KEY);
+    if (!val) return false;
+    if (version && val !== 'waiting' && val !== 'applying' && val !== version) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function markUpdateDismissedInSession(value: string): void {
+  try {
+    sessionStorage.setItem(DISMISSED_UPDATE_SESSION_KEY, value);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+function clearUpdateDismissedInSession(): void {
+  try {
+    sessionStorage.removeItem(DISMISSED_UPDATE_SESSION_KEY);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
 
 interface PWAContextValue {
   isInstallable: boolean;
@@ -135,6 +165,13 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
   const latestVersionRef = useRef<string | undefined>(undefined);
   const lastCheckTsRef = useRef(0);
   const offlineToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const updateNoticeRef = useRef<UpdateNotice | null>(null);
+  const swDismissedRef = useRef(false);
+  const listenerRegisteredRef = useRef(false);
+
+  useEffect(() => {
+    updateNoticeRef.current = updateNotice;
+  }, [updateNotice]);
 
   const showOfflineUpdatedToast = useCallback((count: number) => {
     setUpdateNotice({
@@ -235,14 +272,17 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
             }
 
             if (seen.version && seen.version !== manifest.version) {
-              setUpdateNotice({
-                kind: 'sw_update',
-                title: 'يتوفر تحديث جديد للموقع',
-                message: manifest.summary || 'تم إضافة محتوى أو تحسينات جديدة. اضغط لتحديث النسخة.',
-                href: manifest.latestRoute,
-                actionLabel: 'تحديث الآن',
-              });
-              return true;
+              if (manual || (!swDismissedRef.current && !isUpdateDismissedInSession(manifest.version))) {
+                setUpdateNotice({
+                  kind: 'sw_update',
+                  title: 'يتوفر تحديث جديد للموقع',
+                  message: manifest.summary || 'تم إضافة محتوى أو تحسينات جديدة. اضغط لتحديث النسخة.',
+                  href: manifest.latestRoute,
+                  actionLabel: 'تحديث الآن',
+                });
+                return true;
+              }
+              return false;
             }
 
             if (!seen.version && !manual) {
@@ -264,7 +304,7 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
     async (manual = false): Promise<UpdateCheckResult> => {
       const now = Date.now();
       if (!manual && now - lastCheckTsRef.current < AUTO_CHECK_COOLDOWN_MS) {
-        return updateNotice ? 'update_found' : 'up_to_date';
+        return updateNoticeRef.current ? 'update_found' : 'up_to_date';
       }
       lastCheckTsRef.current = now;
 
@@ -274,6 +314,8 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (manual) {
+        swDismissedRef.current = false;
+        clearUpdateDismissedInSession();
         setCheckingUpdate(true);
         setUpdateCheckResult(null);
       }
@@ -283,7 +325,11 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
 
         if (regRef.current) {
           await regRef.current.update().catch(() => {});
-          if (regRef.current.waiting) {
+          if (
+            regRef.current.waiting &&
+            navigator.serviceWorker.controller &&
+            (manual || (!swDismissedRef.current && !isUpdateDismissedInSession(latestVersionRef.current)))
+          ) {
             waitingSWRef.current = regRef.current.waiting;
             setUpdateNotice({
               kind: 'sw_update',
@@ -309,7 +355,7 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
         if (manual) setCheckingUpdate(false);
       }
     },
-    [checkContentChanges, updateNotice]
+    [checkContentChanges]
   );
 
   useEffect(() => {
@@ -388,7 +434,12 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
           regRef.current = reg;
 
           // Watch for an already-waiting updated Service Worker
-          if (reg.waiting && navigator.serviceWorker.controller) {
+          if (
+            reg.waiting &&
+            navigator.serviceWorker.controller &&
+            !swDismissedRef.current &&
+            !isUpdateDismissedInSession(latestVersionRef.current)
+          ) {
             waitingSWRef.current = reg.waiting;
             setUpdateNotice({
               kind: 'sw_update',
@@ -398,22 +449,30 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
             });
           }
 
-          // Watch for future Service Worker updates installing in the background
-          reg.addEventListener('updatefound', () => {
-            const installing = reg.installing;
-            if (!installing) return;
-            installing.addEventListener('statechange', () => {
-              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                waitingSWRef.current = installing;
-                setUpdateNotice({
-                  kind: 'sw_update',
-                  title: 'يتوفر تحديث جديد للتطبيق',
-                  message: 'اضغط "تحديث الآن" لتحميل آخر التقارير والتعديلات وحفظها أوفلاين.',
-                  actionLabel: 'تحديث الآن',
-                });
-              }
+          // Watch for future Service Worker updates installing in the background (attach once)
+          if (!listenerRegisteredRef.current) {
+            listenerRegisteredRef.current = true;
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (
+                  installing.state === 'installed' &&
+                  navigator.serviceWorker.controller &&
+                  !swDismissedRef.current &&
+                  !isUpdateDismissedInSession(latestVersionRef.current)
+                ) {
+                  waitingSWRef.current = installing;
+                  setUpdateNotice({
+                    kind: 'sw_update',
+                    title: 'يتوفر تحديث جديد للتطبيق',
+                    message: 'اضغط "تحديث الآن" لتحميل آخر التقارير والتعديلات وحفظها أوفلاين.',
+                    actionLabel: 'تحديث الآن',
+                  });
+                }
+              });
             });
-          });
+          }
 
           const readyReg = await navigator.serviceWorker.ready;
           const sw = readyReg.active ?? reg.active ?? navigator.serviceWorker.controller;
@@ -487,15 +546,21 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
   }, [runPrecache]);
 
   const dismissUpdateNotice = useCallback(() => {
-    setUpdateNotice(null);
+    swDismissedRef.current = true;
+    markUpdateDismissedInSession(latestVersionRef.current || 'waiting');
     writeSeenSnapshot(buildCurrentSnapshot(latestVersionRef.current));
+    setUpdateNotice(null);
   }, []);
 
   const applyUpdate = useCallback(async () => {
+    swDismissedRef.current = true;
+    markUpdateDismissedInSession(latestVersionRef.current || 'applying');
     writeSeenSnapshot(buildCurrentSnapshot(latestVersionRef.current));
     setUpdateNotice(null);
 
     if (waitingSWRef.current) {
+      const targetSW = waitingSWRef.current;
+      waitingSWRef.current = null;
       let reloaded = false;
       const reloadOnce = () => {
         if (reloaded) return;
@@ -503,8 +568,12 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
         window.location.reload();
       };
       navigator.serviceWorker?.addEventListener('controllerchange', reloadOnce, { once: true });
-      waitingSWRef.current.postMessage({ type: 'SKIP_WAITING' });
-      // Fallback reload if controllerchange does not fire quickly
+      try {
+        targetSW.postMessage({ type: 'SKIP_WAITING' });
+      } catch {
+        reloadOnce();
+        return;
+      }
       setTimeout(reloadOnce, 1200);
       return;
     }
