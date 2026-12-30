@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import '@/src/index.css';
 import { QAStoreProvider } from '@/src/context/QAStoreContext';
+import { PWAProvider } from '@/src/hooks/usePWA';
 import { Layout } from '@/src/components/Layout';
+import { PWAInstallDialog } from '@/src/components/PWAInstallDialog';
+import { OfflineBanner } from '@/src/components/OfflineBanner';
 import { SITE_CONFIG } from '@/src/config/site';
 import {
   DEFAULT_OG_HEIGHT,
@@ -39,6 +42,19 @@ export const metadata: Metadata = {
   },
   description: defaultDescription,
   applicationName: SITE_CONFIG.brandName,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: SITE_CONFIG.brandName,
+  },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   alternates: {
     canonical: siteUrl,
   },
@@ -119,9 +135,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600/15 selection:text-blue-800 dark:selection:bg-blue-400/20 dark:selection:text-blue-200">
+      <body className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-teal-600/15 selection:text-teal-900 dark:selection:bg-teal-400/20 dark:selection:text-teal-200">
         <QAStoreProvider>
-          <Layout>{children}</Layout>
+          <PWAProvider>
+            <Layout>{children}</Layout>
+            <PWAInstallDialog />
+            <OfflineBanner />
+          </PWAProvider>
         </QAStoreProvider>
       </body>
     </html>
