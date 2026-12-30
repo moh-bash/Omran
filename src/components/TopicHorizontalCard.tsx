@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, ChevronLeft, Layers } from 'lucide-react';
-import { LAB_DEPARTMENTS, formatArabicDate } from '@/src/config/site';
+import { formatArabicDate } from '@/src/config/site';
 import type { TopicPage } from '@/src/types/qa';
 import { SmartImage } from '@/src/components/SmartImage';
 import { SharePdfBar } from '@/src/components/SharePdfBar';
@@ -19,33 +19,39 @@ export function TopicHorizontalCard({ topic }: TopicHorizontalCardProps) {
     <article className="group w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600 rounded-2xl overflow-hidden transition-colors flex flex-row items-stretch">
       <Link
         href={href}
-        className="w-28 sm:w-44 md:w-52 shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden block"
+        className="relative w-32 sm:w-48 md:w-56 shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden block"
       >
         {topic.coverPhoto ? (
-          <SmartImage
-            src={topic.coverPhoto}
-            alt={topic.title}
-            className="w-full h-full object-cover min-h-[124px] sm:min-h-[144px] group-hover:scale-[1.03] transition-transform duration-300"
-            fallbackLabel={topic.title}
-          />
+          <>
+            <SmartImage
+              src={topic.coverPhoto}
+              alt={topic.title}
+              className="w-full h-full object-cover min-h-[132px] sm:min-h-[156px] group-hover:scale-[1.03] transition-transform duration-300"
+              fallbackLabel={topic.title}
+            />
+            {photoCount > 0 && (
+              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[11px] font-medium tabular-nums backdrop-blur-xs">
+                <Layers className="w-3 h-3" />
+                {photoCount}
+              </span>
+            )}
+          </>
         ) : (
-          <div className="w-full h-full min-h-[124px] sm:min-h-[144px] flex flex-col items-center justify-center gap-1.5 text-slate-400 dark:text-slate-500 p-3">
+          <div className="w-full h-full min-h-[132px] sm:min-h-[156px] flex flex-col items-center justify-center gap-1.5 text-slate-400 dark:text-slate-500 p-3">
             <BookOpen className="w-5 h-5 stroke-[1.5]" />
           </div>
         )}
       </Link>
 
-      <div className="flex-1 min-w-0 p-3.5 sm:p-5 flex flex-col justify-between gap-2.5">
+      <div className="flex-1 min-w-0 p-3.5 sm:p-5 flex flex-col justify-between gap-3">
         <Link href={href} className="block space-y-1.5 text-right min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-            <span>{topic.category}</span>
-            <span aria-hidden="true">·</span>
-            <span>{LAB_DEPARTMENTS[topic.department]?.shortLabel}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-300">{topic.category}</span>
             <span className="hidden sm:inline" aria-hidden="true">·</span>
             <span className="hidden sm:inline tabular-nums">{formatArabicDate(topic.updatedAt)}</span>
           </div>
 
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-[var(--accent-text)] transition-colors">
+          <h3 className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-[var(--accent-text)] transition-colors">
             {topic.title}
           </h3>
 
@@ -58,8 +64,8 @@ export function TopicHorizontalCard({ topic }: TopicHorizontalCardProps) {
           <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 tabular-nums">
             <Layers className="w-3.5 h-3.5 shrink-0" />
             {topic.customReportId
-              ? 'تقرير تفاعلي مصور'
-              : `${topic.sections.length} أقسام${photoCount > 0 ? ` · ${photoCount} صورة` : ''}`}
+              ? 'تقرير تفاعلي'
+              : `${topic.sections.length} أقسام`}
           </span>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -74,7 +80,7 @@ export function TopicHorizontalCard({ topic }: TopicHorizontalCardProps) {
               href={href}
               className="hidden sm:inline-flex items-center gap-1 font-medium accent-text whitespace-nowrap hover:underline"
             >
-              فتح التقرير
+              فتح
               <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
             </Link>
           </div>

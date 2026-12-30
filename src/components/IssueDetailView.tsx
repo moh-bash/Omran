@@ -87,29 +87,48 @@ export function IssueDetailView({ issue }: IssueDetailViewProps) {
           </div>
         </div>
 
-        <div className="print-avoid-break grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">التفاصيل الفنية</h2>
+        {issue.rootCause || issue.correctiveAction ? (
+          <div className="print-avoid-break grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">الملاحظة</h2>
+              <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                {issue.observation}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+              {issue.rootCause && (
+                <div className="space-y-1.5">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">السبب المحتمل</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {issue.rootCause}
+                  </p>
+                </div>
+              )}
+              {issue.correctiveAction && (
+                <div
+                  className={
+                    issue.rootCause
+                      ? 'pt-4 border-t border-slate-100 dark:border-slate-800 space-y-1.5'
+                      : 'space-y-1.5'
+                  }
+                >
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">الإجراء المطلوب</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {issue.correctiveAction}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="print-avoid-break bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">الملاحظة</h2>
             <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
               {issue.observation}
             </p>
           </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
-            <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">السبب المحتمل</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {issue.rootCause || 'غير محدد.'}
-              </p>
-            </div>
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">الإجراء التصحيحي</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {issue.correctiveAction || 'غير محدد.'}
-              </p>
-            </div>
-          </div>
-        </div>
+        )}
 
         {issue.photos.length > 0 && (
           <section className="space-y-4">

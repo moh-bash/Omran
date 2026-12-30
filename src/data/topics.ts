@@ -138,4 +138,43 @@ export const INITIAL_TOPICS: TopicPage[] = [
     customReportId: 'tomato-jar-2kg',
     sections: [],
   },
+  {
+    id: 'top-drums-and-water',
+    slug: 'drums-and-water-issues',
+    title: 'مشاكل البراميل وتجمع الماء',
+    category: 'ملاحظات ميدانية',
+    department: 'packaging',
+    summary: 'توثيق بصري لحالة برميل مبعوج ومشكلة تجمع الماء أسفل البراميل.',
+    updatedAt: '2026-12-30',
+    author: 'مراقب الجودة',
+    coverPhoto: '/assets/aistudio/IMG-20261230-WA0042_c0627519.jpg',
+    sections: [
+      {
+        id: 'sec-dented-drum',
+        heading: 'برميل مبعوج',
+        body: 'يظهر في الصورة انبعاج واضح في جانب برميل بلاستيكي أزرق في الصف العلوي، مع انبعاج أصغر في الجزء السفلي من البرميل تحته.',
+        layout: 'split',
+        photos: [
+          {
+            id: 't-drum-01',
+            url: '/assets/aistudio/IMG-20261230-WA0026_185ea484.jpg',
+            caption: 'برميل مبعوج في منطقة البراميل.',
+          },
+        ],
+      },
+      {
+        id: 'sec-water-pooling',
+        heading: 'تجمع الماء',
+        body: 'يظهر في الصورة تجمع مياه على الأرضية أسفل وحول البراميل الزرقاء مع آثار إطارات في المنطقة المبللة.',
+        layout: 'split',
+        photos: [
+          {
+            id: 't-water-01',
+            url: '/assets/aistudio/IMG-20261230-WA0042_c0627519.jpg',
+            caption: 'تجمع الماء أسفل البراميل على الأرضية.',
+          },
+        ],
+      },
+    ],
+  },
 ];
