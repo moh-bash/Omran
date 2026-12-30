@@ -9,6 +9,7 @@ import {
   Moon,
   Palette,
   Printer,
+  RefreshCw,
   Smartphone,
   Sun,
 } from 'lucide-react';
@@ -23,9 +24,13 @@ export function ArchivePage() {
     isInstallable,
     cacheStatus,
     cachedCount,
+    checkingUpdate,
+    updateCheckResult,
+    contentVersion,
     openInstallDialog,
     install,
     cacheAllOffline,
+    checkForUpdates,
   } = usePWA();
 
   const handleInstallClick = async () => {
@@ -61,7 +66,7 @@ export function ArchivePage() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
           {isInstalled ? (
             <div className="inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-sm font-medium text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -101,6 +106,43 @@ export function ArchivePage() {
               </>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => void checkForUpdates(true)}
+            disabled={checkingUpdate}
+            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap disabled:opacity-60"
+          >
+            <RefreshCw className={`w-4 h-4 shrink-0 ${checkingUpdate ? 'animate-spin' : ''}`} />
+            <span>{checkingUpdate ? 'جاري التحقق...' : 'التحقق من التحديثات'}</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          {updateCheckResult === 'up_to_date' && (
+            <span className="text-emerald-700 dark:text-emerald-400">
+              أنت تستخدم أحدث نسخة من المحتوى والتطبيق.
+            </span>
+          )}
+          {updateCheckResult === 'update_found' && (
+            <span className="accent-text font-medium">
+              يتوفر تحديث جديد — يمكنك تطبيقه من الإشعار الظاهر على الشاشة.
+            </span>
+          )}
+          {updateCheckResult === 'offline' && (
+            <span className="text-amber-700 dark:text-amber-400">
+              لا يوجد اتصال بالإنترنت للتحقق حالياً.
+            </span>
+          )}
+          {updateCheckResult === 'error' && (
+            <span className="text-rose-700 dark:text-rose-400">
+              تعذّر التحقق من التحديثات حالياً.
+            </span>
+          )}
+          {contentVersion && (
+            <span className="text-slate-400 dark:text-slate-500 font-data mr-auto">
+              v{contentVersion}
+            </span>
+          )}
         </div>
 
         {cacheStatus === 'error' && (

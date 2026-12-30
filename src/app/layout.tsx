@@ -6,6 +6,7 @@ import { PWAProvider } from '@/src/hooks/usePWA';
 import { Layout } from '@/src/components/Layout';
 import { PWAInstallDialog } from '@/src/components/PWAInstallDialog';
 import { OfflineBanner } from '@/src/components/OfflineBanner';
+import { UpdateNotificationToast } from '@/src/components/UpdateNotificationToast';
 import { SITE_CONFIG } from '@/src/config/site';
 import {
   DEFAULT_OG_HEIGHT,
@@ -140,6 +141,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PWAProvider>
             <Layout>{children}</Layout>
             <PWAInstallDialog />
+            <UpdateNotificationToast />
             <OfflineBanner />
           </PWAProvider>
         </QAStoreProvider>

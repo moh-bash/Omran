@@ -1,6 +1,6 @@
 /* Service Worker for تجميع — منصة مراقبة الجودة (Offline-ready Next.js App Router) */
-const PAGE_CACHE = 'tajmee-pages-v1';
-const ASSET_CACHE = 'tajmee-assets-v1';
+const PAGE_CACHE = 'tajmee-pages-v2';
+const ASSET_CACHE = 'tajmee-assets-v2';
 const CORE_ROUTES = ['/', '/issues', '/topics', '/tools', '/settings', '/offline'];
 const CORE_ASSETS = [
   '/icon.svg',
@@ -19,7 +19,8 @@ self.addEventListener('install', (event) => {
         ...CORE_ROUTES.map((url) => pageCache.add(url)),
         ...CORE_ASSETS.map((url) => assetCache.add(url)),
       ]);
-      await self.skipWaiting();
+      // Only wait for user confirmation when upgrading an existing SW;
+      // first-time installs activate automatically.
     })()
   );
 });
@@ -47,6 +48,7 @@ async function precacheUrls(urls) {
   await Promise.allSettled(
     urls.map(async (rawUrl) => {
       if (typeof rawUrl !== 'string' || !rawUrl.startsWith('/')) return;
+      if (rawUrl === '/version.json') return;
       const isAsset =
         rawUrl.startsWith('/assets/') ||
         rawUrl.startsWith('/_next/static/') ||
@@ -54,7 +56,7 @@ async function precacheUrls(urls) {
 
       const targetCache = isAsset ? assetCache : pageCache;
       try {
-        const res = await fetch(rawUrl, { credentials: 'same-origin' });
+        const res = await fetch(rawUrl, { credentials: 'same-origin', cache: 'no-cache' });
         if (res && res.ok) {
           await targetCache.put(rawUrl, res.clone());
           cachedCount += 1;
@@ -71,6 +73,11 @@ async function precacheUrls(urls) {
 self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || typeof data !== 'object') return;
+
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
 
   if (data.type === 'PRECACHE_ROUTES') {
     event.waitUntil(
@@ -112,7 +119,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    // Cache Google Fonts if requested cross-origin
     if (
       url.hostname === 'fonts.googleapis.com' ||
       url.hostname === 'fonts.gstatic.com'
@@ -134,8 +140,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip API routes and HMR/dev internals
-  if (url.pathname.startsWith('/api/') || url.pathname.includes('__nextjs_')) {
+  // Never cache API routes, HMR internals, or version checks
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.includes('__nextjs_') ||
+    url.pathname === '/version.json'
+  ) {
     return;
   }
 
@@ -169,7 +179,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets, photos, icons: Cache-First with background refresh for images
+  // Static Next.js assets, photos, icons: Cache-First with background refresh
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/assets/') ||
